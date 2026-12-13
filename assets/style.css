@@ -1,0 +1,1031 @@
+/* ==========================================================
+   style.css —— 全站统一样式（科幻深空升级版）
+   目录
+   1) 设计变量与基础重置
+   2) 宇宙背景层：星云 / 银河光带 / 暗角
+   3) HUD 角标与文字系统
+   4) 首页舞台：太阳 / 轨道 / 行星球体
+   5) 速度滑块与页脚
+   6) 详情页
+   7) 响应式与动效偏好
+   ========================================================== */
+
+/* ---------------- 1) 设计变量与基础重置 ---------------- */
+:root {
+  --text: #dfe8f8;
+  --text-dim: #8fa2c0;
+  --cyan: #7fd8ff;          /* 主点缀：青蓝 */
+  --violet: #a98cff;        /* 次点缀：淡紫 */
+  --line: rgba(127, 216, 255, 0.16);
+  --line-hi: rgba(150, 230, 255, 0.75);
+  --panel-bg: rgba(10, 18, 38, 0.42);
+  --panel-line: rgba(140, 190, 255, 0.18);
+  /* 科幻字体：标题 Orbitron，UI Rajdhani（未加载时回退系统字体） */
+  --font-display: 'Orbitron', 'Rajdhani', system-ui, sans-serif;
+  --font-ui: 'Rajdhani', system-ui, -apple-system, "PingFang SC", sans-serif;
+  /* 舞台：占满视口，同时扣掉标题与底部控件的高度 */
+  --stage: min(94vw, calc(100vh - 210px));
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  color: var(--text);
+  /* 深空底色：中心深蓝 → 中段藏青 → 外围纯黑，叠两片极淡星云 */
+  background-color: #000000;
+  background-image:
+    radial-gradient(900px 650px at 78% 6%, rgba(56, 86, 168, 0.16) 0%, rgba(56, 86, 168, 0) 62%),
+    radial-gradient(800px 600px at 10% 92%, rgba(96, 58, 150, 0.14) 0%, rgba(96, 58, 150, 0) 66%),
+    radial-gradient(circle at center, #0a0f24 0%, #030512 60%, #000000 100%);
+  background-attachment: fixed;
+  font-family: system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+
+/* ---------------- 2) 宇宙背景层 ---------------- */
+.cosmos { position: fixed; inset: 0; z-index: 0; pointer-events: none; }
+
+/* 银河光带：倾斜模糊光带 + 中心亮核，混色为 screen 提亮 */
+.galaxy {
+  position: absolute;
+  inset: -25%;
+  z-index: 1;
+  background:
+    radial-gradient(closest-side at 52% 50%, rgba(126, 150, 255, 0.20) 0%, rgba(126, 150, 255, 0) 70%),
+    linear-gradient(114deg,
+      rgba(120, 150, 255, 0) 38%,
+      rgba(150, 175, 255, 0.10) 47%,
+      rgba(196, 176, 255, 0.07) 53%,
+      rgba(120, 150, 255, 0) 63%);
+  transform: rotate(-19deg) scale(1.1);
+  filter: blur(34px);
+  mix-blend-mode: screen;
+  opacity: 0.9;
+}
+
+/* 星点画布：三层星星 + 星尘 + 流星，由 assets/space.js 绘制 */
+#space {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* 暗角：四周压暗、中心提亮，把视线收拢到太阳系 */
+.vignette {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  background:
+    radial-gradient(closest-side at 50% 46%,
+      rgba(0, 0, 0, 0) 40%,
+      rgba(2, 4, 12, 0.52) 78%,
+      rgba(2, 4, 12, 0.88) 100%);
+}
+
+/* 内容层永远在背景之上 */
+.page { position: relative; z-index: 5; }
+
+/* ---------------- 3) HUD 角标与文字系统 ---------------- */
+.hud {
+  position: fixed;
+  z-index: 6;
+  pointer-events: none;
+  font-family: var(--font-ui);
+  font-size: 10.5px;
+  line-height: 1.7;
+  letter-spacing: 2px;
+  color: rgba(150, 190, 235, 0.52);
+}
+
+.hud .panel {
+  position: relative;
+  padding: 11px 15px;
+  border: 1px solid rgba(255, 255, 255, 0.10);
+  border-radius: 6px;
+  /* 毛玻璃 */
+  background: rgba(255, 255, 255, 0.05);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  /* 行高放宽，修复两行文字贴在一起的重叠问题 */
+  line-height: 2;
+}
+
+/* 四角定位 + 直角装饰线 */
+.hud.tl { top: 18px; left: 18px; }
+.hud.tr { top: 18px; right: 18px; text-align: right; }
+.hud.bl { bottom: 18px; left: 18px; }
+.hud.br { bottom: 18px; right: 18px; text-align: right; }
+
+.hud .panel::before,
+.hud .panel::after {
+  content: "";
+  position: absolute;
+  width: 7px;
+  height: 7px;
+  border: 1px solid rgba(127, 216, 255, 0.45);
+}
+
+.hud .panel::before { left: -1px; top: -1px; border-right: 0; border-bottom: 0; }
+.hud .panel::after { right: -1px; bottom: -1px; border-left: 0; border-top: 0; }
+
+.hud b { color: rgba(200, 232, 255, 0.85); font-weight: 600; }
+
+/* 窄屏时右下角标会压到「点击行星」提示，直接隐藏，保持画面干净 */
+@media (max-width: 1180px) {
+  .hud.br { display: none; }
+}
+
+/* 顶部标题区 */
+.title-block { text-align: center; padding: 54px 22px 6px; }
+
+.eyebrow {
+  margin: 0;
+  font-size: 11px;
+  letter-spacing: 0.55em;
+  text-transform: uppercase;
+  color: rgba(150, 190, 235, 0.55);
+}
+
+.main-title {
+  margin: 14px 0 0;
+  font-family: var(--font-display);
+  font-size: clamp(26px, 4.2vw, 44px);
+  font-weight: 500;
+  letter-spacing: 3px;
+  color: #eaf3ff;
+  text-shadow:
+    0 0 18px rgba(120, 180, 255, 0.42),
+    0 0 58px rgba(90, 130, 255, 0.28),
+    0 0 120px rgba(140, 120, 255, 0.18);
+}
+
+.main-title em {
+  font-style: normal;
+  color: var(--cyan);
+  text-shadow: 0 0 22px rgba(127, 216, 255, 0.55);
+}
+
+/* 标题下方的行动引导：一行说明 + 呼吸明暗 + 下落的细线箭头 */
+.guide {
+  margin: 18px 0 0;
+  text-align: center;
+  pointer-events: none;
+}
+
+.guide span {
+  position: relative;
+  display: inline-block;
+  padding-bottom: 16px;
+  /* 字距会带出尾部空隙，用负右边距抹平，保证视觉居中 */
+  margin-right: -0.3em;
+  font-family: var(--font-ui);
+  font-size: 12.5px;
+  letter-spacing: 0.3em;
+  color: rgba(165, 214, 255, 0.80);
+  text-shadow: 0 0 20px rgba(90, 165, 255, 0.50);
+  animation: guideBreathe 3.6s ease-in-out infinite;
+}
+
+.guide span::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  width: 1.5px;
+  height: 11px;
+  background: linear-gradient(180deg, rgba(168, 228, 255, 0.95), rgba(168, 228, 255, 0));
+  animation: guideArrow 2.2s ease-in-out infinite;
+}
+
+@keyframes guideBreathe {
+  0%, 100% { opacity: 0.62; }
+  50%      { opacity: 1; }
+}
+
+@keyframes guideArrow {
+  0%, 100% { opacity: 0.30; transform: translateY(-2px); }
+  50%      { opacity: 0.95; transform: translateY(3px); }
+}
+
+/* 文字入场：淡入 + 上浮，克制不花哨 */
+.fade-up {
+  opacity: 0;
+  transform: translateY(14px);
+  animation: fadeUp 0.9s cubic-bezier(0.22, 0.72, 0.2, 1) forwards;
+}
+
+@keyframes fadeUp {
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.d1 { animation-delay: 0.05s; }
+.d2 { animation-delay: 0.20s; }
+.d3 { animation-delay: 0.38s; }
+.d4 { animation-delay: 0.55s; }
+
+/* ---------------- 4) 首页舞台 ---------------- */
+.scene-wrap {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 6px 0 0;
+}
+
+.stage {
+  position: relative;
+  width: var(--stage);
+  height: var(--stage);
+}
+
+/* 轨道与行星的容器：本身不拦截鼠标事件 */
+.orbit-layer { position: absolute; inset: 0; pointer-events: none; }
+
+/* ---------- 太阳：核心 + 两层光晕，呼吸式脉动 ---------- */
+.sun {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: calc(var(--stage) * 0.072);
+  height: calc(var(--stage) * 0.072);
+  transform: translate(-50%, -50%);
+  z-index: 1;
+}
+
+/* 核心：暖白 → 橙黄 → 橙红多段径向渐变，避免平涂刺眼 */
+.sun-core {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: radial-gradient(circle at 46% 40%,
+    #fffdf4 0%,
+    #fff0c0 20%,
+    #ffd275 40%,
+    #ffb049 62%,
+    #f4751f 84%,
+    #d8481a 100%);
+  box-shadow:
+    0 0 20px rgba(255, 222, 165, 0.95),
+    0 0 60px rgba(255, 176, 86, 0.70),
+    0 0 130px rgba(255, 124, 40, 0.42),
+    inset 0 0 16px rgba(255, 140, 50, 0.60);
+  /* drop-shadow 叠在 box-shadow 上，让光晕更厚、更接近真实恒星 */
+  filter: drop-shadow(0 0 16px rgba(255, 170, 70, 0.55));
+  animation: coreBreathe 8s ease-in-out infinite;
+}
+
+/* 光晕层 */
+.sun-halo {
+  position: absolute;
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+.sun-halo.h1 {
+  inset: -48%;
+  background: radial-gradient(circle,
+    rgba(255, 196, 112, 0.34) 0%,
+    rgba(255, 146, 56, 0.12) 48%,
+    rgba(255, 120, 30, 0) 74%);
+  filter: blur(7px);
+  animation: haloPulse 9s ease-in-out infinite;
+}
+
+/* 外层冷色扩散，让暖色太阳与冷调星空自然衔接 */
+.sun-halo.h2 {
+  inset: -105%;
+  background: radial-gradient(circle,
+    rgba(255, 172, 96, 0.16) 0%,
+    rgba(168, 120, 255, 0.07) 44%,
+    rgba(90, 120, 255, 0) 72%);
+  filter: blur(16px);
+  animation: haloPulse 13s ease-in-out infinite reverse;
+}
+
+@keyframes coreBreathe {
+  0%, 100% { transform: scale(1);    filter: brightness(1)    drop-shadow(0 0 14px rgba(255, 170, 70, 0.45)); }
+  50%      { transform: scale(1.06); filter: brightness(1.15) drop-shadow(0 0 22px rgba(255, 180, 80, 0.70)); }
+}
+
+@keyframes haloPulse {
+  0%, 100% { opacity: 0.75; transform: scale(0.97); }
+  50%      { opacity: 1;    transform: scale(1.06); }
+}
+
+/* ---------- 轨道：半透明发光细线 ---------- */
+.orbit {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  /* 极细半透明虚线：只做轨迹暗示，不抢行星视觉 */
+  border: 1px dashed rgba(255, 255, 255, 0.15);
+  border-radius: 50%;
+  box-shadow: 0 0 18px -8px var(--og, rgba(127, 216, 255, 0.35));
+  transition: opacity 0.35s ease, border-color 0.35s ease, box-shadow 0.35s ease;
+}
+
+/* 悬停某行星时，对应轨道点亮 */
+.orbit.is-active {
+  border-color: var(--line-hi);
+  box-shadow: 0 0 18px rgba(120, 220, 255, 0.45), inset 0 0 20px rgba(120, 220, 255, 0.10);
+}
+
+/* 其余轨道淡化，形成视觉聚焦 */
+.stage.is-hovering .orbit:not(.is-active) { opacity: 0.20; }
+
+/* ---------- 点击引导光环：在行星之间巡游，提示「这里可以点」 ---------- */
+.guide-ring {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: var(--gsize, 40px);
+  height: var(--gsize, 40px);
+  margin-left: calc(var(--gsize, 40px) / -2);
+  margin-top: calc(var(--gsize, 40px) / -2);
+  border: 1px solid rgba(150, 230, 255, 0.80);
+  border-radius: 50%;
+  box-shadow:
+    0 0 12px rgba(120, 210, 255, 0.45),
+    inset 0 0 10px rgba(120, 210, 255, 0.22);
+  pointer-events: none;
+  z-index: 3;
+  will-change: transform;
+  /* 换目标时先淡出再淡入，配合 main.js 的切换节奏 */
+  transition: opacity 0.2s ease;
+}
+
+/* 向外扩散的涟漪 */
+.guide-ring::after {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  border-radius: 50%;
+  border: 1px solid rgba(150, 230, 255, 0.55);
+  animation: guidePing 1.7s cubic-bezier(0.2, 0.62, 0.3, 1) infinite;
+}
+
+@keyframes guidePing {
+  0%   { transform: scale(1);   opacity: 0.85; }
+  70%  { opacity: 0; }
+  100% { transform: scale(2.1); opacity: 0; }
+}
+
+/* ---------- 行星球体 ---------- */
+.planet {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: var(--size, 12px);
+  height: var(--size, 12px);
+  margin-left: calc(var(--size, 12px) / -2);
+  margin-top: calc(var(--size, 12px) / -2);
+  pointer-events: auto;
+  will-change: transform;
+  text-decoration: none;
+  z-index: 2;
+}
+
+/* 透明热区，保证小行星也好点 */
+.planet::before {
+  content: "";
+  position: absolute;
+  inset: -12px;
+  border-radius: 50%;
+}
+
+.planet:focus-visible { outline: none; }
+.planet:focus-visible .orb {
+  outline: 2px solid var(--line-hi);
+  outline-offset: 5px;
+}
+
+.orb {
+  position: relative;
+  z-index: 1;
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  overflow: hidden;
+  /* 受光面高光 → 背光面暗部 → 本体色 */
+  background-image:
+    radial-gradient(circle at 30% 26%, rgba(255, 255, 255, 0.30) 0%, rgba(255, 255, 255, 0) 46%),
+    radial-gradient(circle at 70% 76%, rgba(0, 0, 0, 0.62) 0%, rgba(0, 0, 0, 0) 64%),
+    radial-gradient(circle at 48% 46%,
+      var(--c-b2, #9aa8c0) 0%,
+      var(--c-base, #7b8aa4) 58%,
+      var(--c-b3, #4d5668) 100%);
+  box-shadow:
+    0 0 10px 1px var(--c-glow, rgba(150, 190, 255, 0.35)),
+    0 0 26px -4px var(--c-glow, rgba(150, 190, 255, 0.30)),
+    inset 0 0 10px rgba(255, 255, 255, 0.06);
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+/* 表面明暗纹理：横向无缝平移，模拟自转 */
+.orb .surface {
+  position: absolute;
+  top: 0;
+  left: 0;
+  height: 100%;
+  width: calc(100% + 26px);
+  background-image: repeating-linear-gradient(90deg,
+    rgba(255, 255, 255, 0.10) 0 6px,
+    rgba(0, 0, 0, 0.10) 6px 13px,
+    rgba(255, 255, 255, 0) 13px 18px,
+    rgba(0, 0, 0, 0.14) 18px 26px);
+  mix-blend-mode: overlay;
+  opacity: 0.85;
+  animation: surfaceSlide var(--spin, 9s) linear infinite;
+}
+
+@keyframes surfaceSlide {
+  from { transform: translateX(0); }
+  to   { transform: translateX(-26px); }
+}
+
+/* 大气边缘光 */
+.orb::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  pointer-events: none;
+  background: radial-gradient(circle at 50% 50%,
+    rgba(0, 0, 0, 0) 62%,
+    rgba(180, 220, 255, 0.16) 88%,
+    rgba(150, 200, 255, 0.30) 100%);
+  mix-blend-mode: screen;
+}
+
+/* 悬停：轻微放大 + 辉光增强 */
+.planet:hover .orb,
+.planet:focus-visible .orb {
+  transform: scale(1.18);
+  box-shadow:
+    0 0 16px 2px var(--c-glow, rgba(150, 190, 255, 0.4)),
+    0 0 40px 2px var(--c-glow, rgba(150, 190, 255, 0.35)),
+    inset 0 0 12px rgba(255, 255, 255, 0.10);
+}
+
+/* ---------- 土星环：后半在球体后、前半盖在球体上 ---------- */
+.ring {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 190%;
+  height: 46%;
+  transform: translate(-50%, -50%) rotate(-17deg);
+  border-radius: 50%;
+  border: 1.5px solid rgba(228, 214, 178, 0.50);
+  background: radial-gradient(closest-side,
+    rgba(228, 214, 178, 0) 58%,
+    rgba(228, 214, 178, 0.20) 66%,
+    rgba(228, 214, 178, 0.05) 78%,
+    rgba(228, 214, 178, 0) 86%);
+  box-shadow: 0 0 8px rgba(228, 214, 178, 0.30);
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* 前半环：裁掉上半部分并置于球体之上 */
+.ring.ring-front {
+  z-index: 3;
+  clip-path: inset(52% 0 0 0);
+  border-color: rgba(240, 228, 196, 0.62);
+}
+
+/* ---------- Tooltip ---------- */
+.tip {
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% + 14px);
+  transform: translate(-50%, 6px);
+  padding: 8px 13px;
+  border: 1px solid var(--panel-line);
+  border-radius: 6px;
+  background: rgba(8, 14, 30, 0.82);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  white-space: nowrap;
+  text-align: center;
+  opacity: 0;
+  pointer-events: none;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.55);
+  transition: opacity 0.22s ease, transform 0.22s ease;
+}
+
+.tip b {
+  display: block;
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.18em;
+  color: #eaf3ff;
+}
+
+.tip i {
+  display: block;
+  margin-top: 3px;
+  font-style: normal;
+  font-size: 9px;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: var(--cyan);
+  opacity: 0.85;
+}
+
+.planet:hover .tip,
+.planet:focus-visible .tip { opacity: 1; transform: translate(-50%, 0); }
+
+/* ---------------- 5) 速度滑块与页脚 ---------------- */
+.speed-panel {
+  position: fixed;
+  left: 50%;
+  bottom: 62px;
+  transform: translateX(-50%);
+  z-index: 6;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 9px 18px;
+  border: 1px solid rgba(255, 255, 255, 0.10);
+  border-radius: 999px;
+  /* 毛玻璃 */
+  background: rgba(255, 255, 255, 0.05);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  font-family: var(--font-ui);
+  font-size: 11px;
+  letter-spacing: 2px;
+  color: var(--text-dim);
+  white-space: nowrap;
+}
+
+.speed-panel output {
+  min-width: 34px;
+  color: var(--cyan);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  letter-spacing: 0.06em;
+}
+
+/* 滑块：细轨 + 青紫渐变 */
+.speed-panel input[type="range"] {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 130px;
+  height: 2px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, var(--cyan), var(--violet));
+  outline: none;
+  cursor: pointer;
+}
+
+.speed-panel input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: #e9f6ff;
+  box-shadow: 0 0 10px rgba(127, 216, 255, 0.9);
+}
+
+.speed-panel input[type="range"]::-moz-range-thumb {
+  width: 11px;
+  height: 11px;
+  border: 0;
+  border-radius: 50%;
+  background: #e9f6ff;
+  box-shadow: 0 0 10px rgba(127, 216, 255, 0.9);
+}
+
+/* ---------------- 6) 详情页 ---------------- */
+.detail-wrap {
+  max-width: 940px;
+  margin: 0 auto;
+  padding: 0 22px 72px;
+}
+
+.back-link {
+  display: inline-block;
+  font-size: 12px;
+  letter-spacing: 0.16em;
+  color: #a8bfe0;
+  text-decoration: none;
+  padding: 7px 16px;
+  border: 1px solid var(--panel-line);
+  border-radius: 999px;
+  background: rgba(8, 14, 30, 0.35);
+  backdrop-filter: blur(6px);
+  transition: color 0.2s, border-color 0.2s, background-color 0.2s;
+}
+
+.back-link:hover {
+  color: #eaf6ff;
+  border-color: var(--line-hi);
+  background: rgba(120, 200, 255, 0.10);
+}
+
+.hero {
+  display: flex;
+  align-items: center;
+  gap: 36px;
+  flex-wrap: wrap;
+  padding: 22px 0 36px;
+}
+
+.hero-visual {
+  position: relative;
+  width: 176px;
+  height: 176px;
+  flex: 0 0 auto;
+}
+
+/* 球体外柔光 */
+.hero-visual::before {
+  content: "";
+  position: absolute;
+  inset: -32%;
+  border-radius: 50%;
+  background: radial-gradient(circle, var(--c-glow, rgba(150, 180, 255, 0.4)) 0%, rgba(0, 0, 0, 0) 66%);
+  opacity: 0.40;
+}
+
+.hero-visual .orb { position: relative; }
+.hero-visual .ring { width: 158%; height: 40%; }
+
+/* 详情页大球体：纹理图元更大，避免细密纹路 */
+.orb.orb-lg { width: 100%; height: 100%; }
+
+.orb-lg .surface {
+  width: calc(100% + 72px);
+  background-image: repeating-linear-gradient(90deg,
+    rgba(255, 255, 255, 0.10) 0 15px,
+    rgba(0, 0, 0, 0.10) 15px 32px,
+    rgba(255, 255, 255, 0) 32px 44px,
+    rgba(0, 0, 0, 0.14) 44px 58px,
+    rgba(255, 255, 255, 0.05) 58px 72px);
+  animation-name: surfaceSlideLg;
+}
+
+@keyframes surfaceSlideLg {
+  from { transform: translateX(0); }
+  to   { transform: translateX(-72px); }
+}
+
+.hero-no {
+  margin: 0 0 10px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 11px;
+  letter-spacing: 0.38em;
+  color: rgba(150, 190, 235, 0.65);
+}
+
+.hero-text h1 {
+  margin: 0 0 16px;
+  font-size: 32px;
+  font-weight: 300;
+  letter-spacing: 0.16em;
+  color: #eaf3ff;
+  text-shadow: 0 0 22px rgba(120, 180, 255, 0.40);
+}
+
+.hero-text h1 span {
+  margin-left: 14px;
+  font-size: 13px;
+  font-weight: 300;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: var(--cyan);
+  opacity: 0.8;
+}
+
+/* 类型标签 */
+.chip {
+  display: inline-block;
+  padding: 5px 13px;
+  font-size: 11px;
+  letter-spacing: 0.16em;
+  color: #b6d8ff;
+  background: rgba(90, 160, 255, 0.10);
+  border: 1px solid rgba(120, 190, 255, 0.32);
+  border-radius: 999px;
+}
+
+/* 字段面板：十行「标签 + 内容」，顺序固定 */
+.spec-panel {
+  border: 1px solid var(--panel-line);
+  border-radius: 16px;
+  background: rgba(10, 18, 38, 0.42);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  overflow: hidden;
+}
+
+.field {
+  display: grid;
+  grid-template-columns: 190px 1fr;
+  gap: 18px;
+  padding: 16px 22px;
+  border-bottom: 1px solid rgba(140, 190, 255, 0.09);
+}
+
+.field:last-child { border-bottom: 0; }
+
+.field-label {
+  font-size: 12px;
+  line-height: 1.95;
+  letter-spacing: 0.16em;
+  color: rgba(140, 165, 200, 0.85);
+}
+
+.field-value {
+  font-size: 15px;
+  line-height: 1.9;
+  color: #dfe9fa;
+}
+
+/* 关键对比值：三个并排小卡 */
+.compare-row {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.stat {
+  padding: 11px 12px;
+  text-align: center;
+  border-radius: 10px;
+  background: rgba(120, 190, 255, 0.07);
+  border: 1px solid rgba(120, 190, 255, 0.16);
+}
+
+.stat .k {
+  font-size: 10.5px;
+  letter-spacing: 0.14em;
+  color: rgba(140, 175, 215, 0.9);
+}
+
+.stat .v {
+  margin-top: 5px;
+  font-size: 19px;
+  font-weight: 500;
+  color: #eaf3ff;
+  text-shadow: 0 0 16px rgba(120, 200, 255, 0.35);
+}
+
+.compare-note {
+  margin: 10px 0 0;
+  font-size: 11.5px;
+  color: rgba(130, 155, 190, 0.9);
+}
+
+.source-note {
+  margin: 26px 0 0;
+  font-size: 11.5px;
+  line-height: 1.95;
+  letter-spacing: 0.04em;
+  color: rgba(125, 148, 182, 0.85);
+}
+
+/* ---------------- 7) 响应式与动效偏好 ---------------- */
+@media (max-width: 900px) {
+  .hud.tr, .hud.bl { display: none; }
+  .hud { font-size: 9px; }
+}
+
+@media (max-width: 640px) {
+  :root { --stage: min(96vw, calc(100vh - 250px)); }
+
+  .title-block { padding: 74px 18px 0; }
+  .main-title { letter-spacing: 2px; }
+
+  .field { grid-template-columns: 1fr; gap: 5px; padding: 14px 16px; }
+  .compare-row { grid-template-columns: 1fr; }
+  .hero { gap: 20px; }
+  .hero-visual { width: 118px; height: 118px; }
+  .hero-text h1 { font-size: 24px; }
+  .hero-text h1 span { display: block; margin: 6px 0 0; }
+
+  .speed-panel { bottom: 54px; gap: 9px; padding: 8px 14px; }
+  .speed-panel input[type="range"] { width: 92px; }
+  .speed-panel .speed-label { display: none; }
+}
+
+/* ==========================================================
+   8) 详情页：HUD 全息风格（悬浮布局 + 发光数字）
+   ----------------------------------------------------------
+   .dp 容器通过行内 style 注入 --theme / --theme-soft / --theme-line，
+   每颗行星据此切换主题色，CSS 本身不需要区分行星。
+   ========================================================== */
+.dp {
+  position: relative;
+  z-index: 1;
+  max-width: 1440px;
+  margin: 0 auto;
+  min-height: 100vh;
+  padding: 18px clamp(18px, 4vw, 56px) 72px;
+}
+
+/* 主题色光晕：与当前行星呼应，铺在内容之后 */
+.dp-aurora {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(720px 720px at 22% 46%, var(--theme-soft) 0%, rgba(0, 0, 0, 0) 68%),
+    radial-gradient(900px 620px at 88% 6%, rgba(40, 60, 120, 0.18) 0%, rgba(0, 0, 0, 0) 70%);
+}
+
+/* 顶部留白：避开固定定位的左上角 HUD 角标（top 18px + 面板高约 66px） */
+.dp-back { padding: 76px 0 20px; }
+
+/* 左右两栏：左侧巨型行星，右侧数据 */
+.dp-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+  gap: clamp(24px, 5vw, 72px);
+  align-items: center;
+}
+
+.dp-visual {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 24px;
+}
+
+/* 行星本体：尺寸用 vw 控制，小屏由下方媒体查询接管 */
+.dp-orbwrap {
+  position: relative;
+  width: min(38vw, 340px);
+  aspect-ratio: 1;
+  filter: drop-shadow(0 0 44px var(--theme-soft));
+}
+
+.dp-orbwrap .orb { position: relative; }
+.dp-orbwrap .ring { width: 150%; height: 38%; }
+
+.dp-visual-cap {
+  margin: 0;
+  font-family: var(--font-ui);
+  font-size: 10px;
+  letter-spacing: 4px;
+  text-transform: uppercase;
+  color: rgba(150, 180, 215, 0.55);
+}
+
+/* 编号 + 标题 */
+.dp-no {
+  margin: 0 0 12px;
+  font-family: var(--font-ui);
+  font-size: 10.5px;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  color: rgba(150, 180, 215, 0.65);
+}
+
+.dp-title {
+  margin: 0 0 36px;
+  font-family: var(--font-display);
+  font-size: clamp(34px, 4.6vw, 58px);
+  font-weight: 600;
+  line-height: 1.08;
+  letter-spacing: 6px;
+  color: #f2f7ff;
+  text-shadow: 0 0 26px var(--theme-soft), 0 0 72px var(--theme-soft);
+}
+
+.dp-title span {
+  display: block;
+  margin-top: 10px;
+  font-size: clamp(12px, 1.1vw, 15px);
+  font-weight: 400;
+  letter-spacing: 8px;
+  color: var(--theme);
+  opacity: 0.85;
+}
+
+/* 三个核心数值：无底色，仅一条主题色细线 */
+.dp-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(16px, 2.4vw, 34px);
+  margin-bottom: 40px;
+}
+
+.dp-stat {
+  padding-left: 14px;
+  border-left: 2px solid var(--theme-line);
+  animation: fadeUp 0.8s cubic-bezier(0.22, 0.72, 0.2, 1) both;
+}
+
+.dp-stat:nth-child(2) { animation-delay: 0.12s; }
+.dp-stat:nth-child(3) { animation-delay: 0.24s; }
+
+.dp-stat-k {
+  display: block;
+  font-family: var(--font-ui);
+  font-size: 10px;
+  letter-spacing: 2.5px;
+  text-transform: uppercase;
+  color: rgba(150, 178, 210, 0.72);
+}
+
+/* 大数字：发光 + 等宽数字，滚动时不抖动 */
+.dp-stat-v {
+  display: block;
+  margin: 6px 0 4px;
+  font-family: var(--font-display);
+  font-size: clamp(30px, 3vw, 44px);
+  font-weight: 500;
+  line-height: 1.05;
+  color: #ffffff;
+  font-variant-numeric: tabular-nums;
+  text-shadow:
+    0 0 2px var(--theme),
+    0 0 20px var(--theme-soft),
+    0 0 46px var(--theme-soft);
+}
+
+.dp-stat-u {
+  font-family: var(--font-ui);
+  font-size: 10px;
+  letter-spacing: 2px;
+  color: rgba(140, 165, 195, 0.55);
+}
+
+/* 文本字段：无底色，仅底部一条极细线 */
+.dp-fields { display: grid; }
+
+.dp-row {
+  display: grid;
+  grid-template-columns: 92px 1fr;
+  gap: 16px;
+  padding: 14px 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  animation: fadeUp 0.8s cubic-bezier(0.22, 0.72, 0.2, 1) both;
+}
+
+.dp-row:first-child { border-top: 1px solid rgba(255, 255, 255, 0.06); }
+
+.dp-k {
+  font-family: var(--font-ui);
+  font-size: 10.5px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: rgba(145, 170, 200, 0.70);
+}
+
+.dp-v {
+  font-size: 14.5px;
+  line-height: 1.85;
+  color: #dbe6f7;
+}
+
+.dp-source {
+  margin: 26px 0 0;
+  font-size: 11px;
+  line-height: 1.9;
+  color: rgba(120, 145, 180, 0.60);
+}
+
+/* 窄屏：单列，行星在上、数据在下（760px 以下才切成单栏） */
+@media (max-width: 760px) {
+  .dp { padding-top: 16px; }
+  .dp-grid { grid-template-columns: 1fr; gap: 26px; }
+  .dp-orbwrap { width: min(60vw, 260px); }
+  .dp-title { margin-bottom: 26px; letter-spacing: 4px; }
+  .dp-stats { gap: 14px; margin-bottom: 26px; }
+  .dp-stat-v { font-size: clamp(24px, 7vw, 32px); }
+  .dp-stat { padding-left: 10px; }
+  .dp-row { grid-template-columns: 1fr; gap: 4px; padding: 12px 0; }
+}
+
+/* 尊重系统「减少动态效果」设置：保留静态美感，去掉动画 */
+@media (prefers-reduced-motion: reduce) {
+  .sun-core,
+  .sun-halo,
+  .orb .surface,
+  .fade-up,
+  /* 详情页的数字块与字段行也走 fadeUp，必须一并关掉 */
+  .dp-stat,
+  .dp-row,
+  /* 首页引导的呼吸、箭头下落、光环涟漪 */
+  .guide span,
+  .guide span::after,
+  .guide-ring::after {
+    animation: none !important;
+  }
+  .fade-up,
+  .dp-stat,
+  .dp-row,
+  .guide span { opacity: 1; transform: none; }
+}

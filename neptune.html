@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <!-- 内联 SVG 站点图标，避免线上请求 favicon.ico 出现 404 -->
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><circle cx='16' cy='16' r='7.5' fill='%23ffcf8a'/><circle cx='16' cy='16' r='13' fill='none' stroke='%237fd8ff' stroke-opacity='0.55'/></svg>" />
+  <title>海王星 · 行星科普</title>
+  <!-- 科幻字体：Orbitron（标题）+ Rajdhani（UI），断网时回退系统字体 -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;600&family=Rajdhani:wght@300;400;500&display=swap" rel="stylesheet" />
+
+  <!-- 全部样式均在本地 style.css 中，布局与配色不依赖外部 CDN -->
+  <link rel="stylesheet" href="assets/style.css" />
+</head>
+
+<!-- data-id 决定渲染哪颗行星，取值见 assets/planets.js -->
+<body data-id="neptune">
+  <!-- 宇宙背景层：与首页一致的星云 / 星点 / 暗角 -->
+  <div class="cosmos" aria-hidden="true">
+    <div class="galaxy"></div>
+    <canvas id="space"></canvas>
+    <div class="vignette"></div>
+  </div>
+
+  <!-- 详情内容由 assets/detail.js 按 data-id 渲染 -->
+  <div class="page" id="app"></div>
+
+  <script src="assets/planets.js"></script>
+  <script src="assets/space.js"></script>
+  <script src="assets/detail.js"></script>
+</body>
+</html>
