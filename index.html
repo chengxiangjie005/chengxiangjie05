@@ -33,12 +33,6 @@
   <div class="hud tr fade-up d2">
     <div class="panel">RA 00h 00m 00s<br />DEC +00° 00′ 00″</div>
   </div>
-  <div class="hud bl fade-up d3">
-    <div class="panel">EPOCH 2026.12<br />SCALE · NOT TO SCALE</div>
-  </div>
-  <div class="hud br fade-up d4">
-    <div class="panel">8 PLANETS<br />KEPLER MOTION</div>
-  </div>
 
   <!-- ===== 页面内容 ===== -->
   <div class="page">
@@ -50,23 +44,41 @@
 
     <main class="scene-wrap">
       <div class="stage" id="stage">
-        <!-- 太阳：两层光晕 + 核心，由 CSS 做呼吸脉动 -->
-        <div class="sun" aria-hidden="true">
+        <!-- 太阳：两层光晕 + 核心（叠加太阳轨道器实拍图），点击进入太阳详情页 -->
+        <a class="sun" href="sun.html" aria-label="太阳 Sol：查看详情">
           <span class="sun-halo h2"></span>
           <span class="sun-halo h1"></span>
-          <span class="sun-core"></span>
-        </div>
+          <span class="sun-core"><span class="sun-photo"></span></span>
+          <span class="tip"><b>太阳</b><i>Sol</i><em>太阳系 99.86% 的质量</em></span>
+        </a>
         <!-- 轨道与行星由 assets/main.js 注入 -->
         <div class="orbit-layer" id="orbitLayer"></div>
       </div>
+      <!-- 示意说明：提醒观看者这些轨道不是真实比例 -->
+      <p class="stage-badge fade-up d5">示意轨道 · 非真实比例</p>
     </main>
   </div>
 
-  <!-- ===== 公转速度调节（不影响主体布局） ===== -->
-  <div class="speed-panel fade-up d4">
-    <span class="speed-label">公转速度</span>
-    <input type="range" id="speed" min="0.3" max="2.5" step="0.1" value="1" aria-label="公转速度倍率" />
-    <output id="speedOut">1.0×</output>
+  <!-- ===== 底部浮层：行星导航条 + 控制栏（同一竖排容器，互不遮挡） ===== -->
+  <div class="bottom-bar">
+    <!-- 行星导航：小头像 + 名称，点击直达详情页 -->
+    <nav class="planet-nav fade-up d5" id="planetNav" aria-label="行星快捷导航"></nav>
+
+    <!-- 控制栏：播放/暂停 · 公转速度 · 名称开关 · 重置 -->
+    <div class="controls fade-up d4">
+      <button class="ctl-btn" id="playBtn" type="button" aria-pressed="false">
+        <span class="ico">❚❚</span><span class="lbl">暂停</span>
+      </button>
+      <span class="ctl-sep" aria-hidden="true"></span>
+      <label class="ctl-range">
+        <span class="speed-label">公转速度</span>
+        <input type="range" id="speed" min="0.3" max="2.5" step="0.1" value="1" aria-label="公转速度倍率" />
+        <output id="speedOut">1.0×</output>
+      </label>
+      <span class="ctl-sep" aria-hidden="true"></span>
+      <button class="ctl-btn" id="labelBtn" type="button" aria-pressed="true">名称 开</button>
+      <button class="ctl-btn" id="resetBtn" type="button">重置</button>
+    </div>
   </div>
 
   <!-- 顺序不可调换：数据 → 背景 → 动画 -->
