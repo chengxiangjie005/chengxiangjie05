@@ -2028,11 +2028,6 @@ body[data-id="neptune"] .orb-lg .shade {
 }
 
 /* 系统开了「减少动态效果」就不动 */
-@media (prefers-reduced-motion: reduce) {
-  .orb .tex,
-  .orb-lg .tex,
-  .dp-wide { animation: none !important; }
-}
 
 /* ---------- 太阳：表面纹理缓慢横移，和行星一样在转 ---------- */
 .sun-photo {
@@ -2110,10 +2105,6 @@ body[data-id="neptune"] .orb-lg .shade {
 /* 暂停：公转停，自转也停 */
 .is-paused .tex-track { animation-play-state: paused; }
 
-@media (prefers-reduced-motion: reduce) {
-  .tex-track { animation: none !important; }
-}
-
 /* ---------- 内圈两颗（水星、金星）的标签恢复常显 ---------- */
 .planet.is-inner .plabel { opacity: 1; }
 
@@ -2162,10 +2153,6 @@ body[data-id="neptune"] .orb-lg .shade {
 
 .is-paused .tex { animation-play-state: paused; }
 
-@media (prefers-reduced-motion: reduce) {
-  .orb .tex, .orb-lg .tex { animation: none !important; }
-}
-
 /* 水星、金星挤在太阳旁边，给它们固定一上一下，别两颗都朝同一边 */
 .planet[data-id="mercury"] .plabel { top: calc(50% - 15px); }
 .planet[data-id="venus"] .plabel { top: calc(50% + 15px); }
@@ -2198,11 +2185,6 @@ body[data-id="neptune"] .orb-lg .shade {
 /* 暂停时一起停 */
 .is-paused .sat-photo,
 .is-paused .dp-wide { animation-play-state: paused; }
-
-@media (prefers-reduced-motion: reduce) {
-  .planet.has-wide .sat-photo,
-  .dp-wide { animation: none !important; }
-}
 
 /* 幅度加大：上一版的 ±9° / 36s 太含蓄，六秒才挪一两度，看着像没动 */
 .planet.has-wide .sat-photo { animation: satTurn 16s ease-in-out infinite alternate; }
@@ -2243,10 +2225,6 @@ body[data-id="neptune"] .orb-lg .shade {
 .planet.has-wide .sat-photo { animation-duration: 16s; }
 
 .is-paused .orb-lg { animation-play-state: paused; }
-
-@media (prefers-reduced-motion: reduce) {
-  .orb-lg { animation: none !important; }
-}
 
 /* 幅度加大一点：±9° 太小，环的前后错位看不出来 */
 @keyframes satTurn {
@@ -2389,9 +2367,6 @@ body[data-id="neptune"] .orb-lg .shade {
 
 /* 暂停 / 减弱动效联动 */
 .is-paused .sat-model { animation-play-state: paused; }
-@media (prefers-reduced-motion: reduce) {
-  .sat-model { animation: none; }
-}
 
 /* 小屏：环占宽约 2.15 倍球径，球要缩小，避免光环被视口裁掉 */
 @media (max-width: 640px) {
@@ -2529,6 +2504,3 @@ body[data-id="neptune"] .orb-lg .shade {
   --sc: 1.12;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .orb { animation: none; }
-}

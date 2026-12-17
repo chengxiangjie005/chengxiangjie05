@@ -226,8 +226,10 @@
     acc = 0;
   }
 
+  /* 公转是本站的核心内容，不随「减少动态效果」偏好停止；
+     该偏好只用于关闭装饰性动画（引导光环、数字滚动）。 */
   function start() {
-    if (reduceMotion || rafId) return;
+    if (rafId) return;
     last = 0;
     rafId = requestAnimationFrame(loop);
   }
@@ -240,6 +242,9 @@
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) stop(); else start();
   });
+  /* 从 bfcache / 后台恢复时再兜一次，避免循环被浏览器冻结后再也不动 */
+  window.addEventListener('pageshow', () => { if (!document.hidden) start(); });
+  window.addEventListener('focus', () => { if (!document.hidden) start(); });
 
   /* ---------- 控制栏：播放/暂停 · 速度 · 名称 · 重置 ---------- */
   const slider = document.getElementById('speed');
