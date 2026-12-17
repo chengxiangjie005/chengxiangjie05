@@ -154,16 +154,35 @@ body {
 }
 
 .main-title {
-  margin: 14px 0 0;
+  margin: 16px 0 0;
   font-family: var(--font-display);
-  font-size: clamp(26px, 4.2vw, 44px);
+  font-size: clamp(34px, 5.6vw, 58px);
   font-weight: 500;
-  letter-spacing: 3px;
+  letter-spacing: 8px;
+  /* 字距会在末尾留出空白，用负右边距把标题拉回视觉居中 */
+  margin-right: -8px;
   color: #eaf3ff;
   text-shadow:
     0 0 18px rgba(120, 180, 255, 0.42),
     0 0 58px rgba(90, 130, 255, 0.28),
     0 0 120px rgba(140, 120, 255, 0.18);
+}
+
+/* 站点名下方的一行主题副标题 */
+.subtitle {
+  margin: 10px 0 0;
+  font-family: var(--font-display);
+  font-size: clamp(13px, 1.5vw, 17px);
+  letter-spacing: 0.32em;
+  margin-right: -0.32em;
+  color: rgba(198, 222, 252, 0.80);
+  text-shadow: 0 0 20px rgba(120, 180, 255, 0.38);
+}
+
+.subtitle em {
+  font-style: normal;
+  color: var(--cyan);
+  text-shadow: 0 0 18px rgba(127, 216, 255, 0.55);
 }
 
 .main-title em {
@@ -807,7 +826,7 @@ body {
   :root { --stage: min(96vw, calc(100vh - 250px)); }
 
   .title-block { padding: 74px 18px 0; }
-  .main-title { letter-spacing: 2px; }
+  .main-title { letter-spacing: 5px; margin-right: -5px; }
 
   .field { grid-template-columns: 1fr; gap: 5px; padding: 14px 16px; }
   .compare-row { grid-template-columns: 1fr; }
