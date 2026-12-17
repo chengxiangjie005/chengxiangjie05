@@ -30,7 +30,7 @@
     return;
   }
 
-  document.title = p.nameCn + ' ' + p.nameEn + ' · 行星科普';
+  document.title = p.nameCn + ' ' + p.nameEn + ' · 环日志';
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   /* ---------- 工具：hex → rgba ---------- */
@@ -225,7 +225,7 @@
 
       '<div class="dp-topbar">' +
         '<a class="back-link" href="index.html">← 返回太阳系</a>' +
-        '<p class="dp-crumb"><a href="index.html">太阳系</a><span>/</span>' + p.nameCn + '</p>' +
+        '<p class="dp-crumb"><a href="index.html">环日志</a><span>/</span>太阳系<span>/</span>' + p.nameCn + '</p>' +
       '</div>' +
 
       '<main class="dp-grid">' +
