@@ -1,0 +1,218 @@
+/* ==========================================================
+   18) 首页专属微调（只作用于 index.html 的 body.home）
+   ----------------------------------------------------------
+   目标：
+   1. 把首页标题区的字号整体收小一档，并收紧标题区间距；
+   2. 让太阳系轨道图按「标题以下、底部控制栏以上」的剩余空间
+      等比放大并垂直居中，不再被固定底栏压住；
+   3. 底部导航 / 控制栏改成正常文档流，首页在小屏也不再出现
+      外层滚动或遮挡。
+
+   注意：本文件只在 index.html 引入，且所有规则都带 body.home
+   前缀，详情页（body[data-id]）的样式完全不受影响。
+   ========================================================== */
+
+/* ---------- 首页舞台尺寸 ----------
+   外轨（海王星）的垂直跨度约为舞台宽度的 0.591 倍：
+   b/a = 0.64 - 0.011×0.4 = 0.6356，a/W = 0.93/2 = 0.465
+   → 垂直跨度 = 2 × 0.465 × 0.6356 × W ≈ 0.591W
+   标题区与底栏约 310~320px，再留约 60px 上下呼吸与徽标位置，
+   因此用 (视口高 - 372px) 作为轨道高度预算，乘 1.69 换回宽度。 */
+body.home {
+  --stage: min(96vw, max(260px, calc((100vh - 372px) * 1.69)));
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
+@supports (height: 100svh) {
+  body.home {
+    --stage: min(96vw, max(260px, calc((100svh - 372px) * 1.69)));
+    min-height: 100svh;
+  }
+}
+
+body.home .page {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-height: 0;
+  width: 100%;
+}
+
+/* ---------- 标题区：字号各收一档，间距同步收紧 ---------- */
+body.home .title-block {
+  flex: 0 0 auto;
+  padding: 42px 22px 4px;
+}
+
+body.home .eyebrow {
+  font-size: 10px;
+  letter-spacing: 0.5em;
+}
+
+body.home .main-title {
+  margin-top: 12px;
+  margin-right: -6px;
+  font-size: clamp(30px, 4.6vw, 50px);
+  line-height: 1.1;
+  letter-spacing: 6px;
+}
+
+body.home .subtitle {
+  margin-top: 8px;
+  margin-right: -0.28em;
+  font-size: clamp(12px, 1.3vw, 15px);
+  letter-spacing: 0.28em;
+}
+
+body.home .guide {
+  margin-top: 12px;
+}
+
+body.home .guide span {
+  padding-bottom: 14px;
+  margin-right: -0.28em;
+  font-size: 11.5px;
+  letter-spacing: 0.28em;
+}
+
+/* ---------- 舞台：在标题区与底栏之间取最大可用空间 ----------
+   舞台只由 JS 用 clientWidth 计算轨道，因此宽度放大、高度
+   交给场景区即可：轨道仍以舞台中心为圆心，椭圆比例不变。 */
+body.home .scene-wrap {
+  position: relative;
+  display: block;
+  flex: 1 1 auto;
+  width: 100%;
+  min-height: 0;
+  padding: 0;
+}
+
+body.home .stage {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: var(--stage);
+  height: 100%;
+  transform: translateX(-50%);
+}
+
+/* 徽标改为叠在场景区底部居中，不再把场景区撑高、也不再被底栏盖住 */
+body.home .stage-badge {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: clamp(2px, 0.5vh, 6px);
+  z-index: 4;
+  width: fit-content;
+  max-width: calc(100vw - 24px);
+  margin: 0 auto;
+  padding: 4px 13px;
+  font-size: 9px;
+}
+
+/* ---------- 底栏：从 fixed 改为正常文档流，页面正好占满一屏 ---------- */
+body.home .bottom-bar {
+  position: relative;
+  left: auto;
+  right: auto;
+  bottom: auto;
+  flex: 0 0 auto;
+  padding: 0 16px clamp(10px, 1.8vh, 16px);
+}
+
+/* 原版后加的 .orb 摆动动画没有被 .is-paused 规则覆盖，首页暂停时补上 */
+body.home .stage.is-paused .orb {
+  animation-play-state: paused;
+}
+
+/* ---------- 手机竖屏：保持小号标题，并让出左上角 HUD 的高度 ---------- */
+@media (max-width: 760px) {
+  body.home .stage-badge {
+    padding: 4px 12px;
+    font-size: 8.5px;
+    letter-spacing: 0.18em;
+  }
+
+  body.home .bottom-bar {
+    padding: 0 10px 10px;
+  }
+}
+
+@media (max-width: 640px) {
+  body.home {
+    --stage: min(96vw, max(160px, calc((100vh - 386px) * 1.69)));
+  }
+
+  @supports (height: 100svh) {
+    body.home {
+      --stage: min(96vw, max(160px, calc((100svh - 386px) * 1.69)));
+    }
+  }
+
+  /* 原版从 74px 开始，眉题会压到左上角 HUD 面板；这里下移让开 */
+  body.home .title-block {
+    padding: 92px 16px 0;
+  }
+
+  body.home .main-title {
+    margin-top: 10px;
+    margin-right: -4px;
+    font-size: 30px;
+    line-height: 1.08;
+    letter-spacing: 4px;
+  }
+
+  body.home .subtitle {
+    margin-top: 7px;
+    margin-right: -0.28em;
+    font-size: 13px;
+    letter-spacing: 0.28em;
+  }
+
+  body.home .guide {
+    margin-top: 10px;
+  }
+
+  body.home .guide span {
+    margin-right: -0.22em;
+    padding-bottom: 12px;
+    font-size: 11px;
+    letter-spacing: 0.22em;
+  }
+}
+
+/* ---------- 横屏矮窗口（手机横放 / 低高度窗口） ----------
+   原来是 100vh - 258px，落地成很小的图还被底栏压住；
+   这里收起标题区的装饰文案，只保留站名，把高度全部让给轨道图。 */
+@media (orientation: landscape) and (max-height: 620px) {
+  body.home {
+    --stage: min(96vw, max(180px, calc((100vh - 210px) * 1.69)));
+  }
+
+  body.home .title-block {
+    padding: 8px 18px 2px;
+  }
+
+  body.home .eyebrow,
+  body.home .subtitle,
+  body.home .guide {
+    display: none;
+  }
+
+  body.home .main-title {
+    margin: 0 -5px 0 0;
+    font-size: clamp(24px, 3vw, 34px);
+    line-height: 1.1;
+    letter-spacing: 5px;
+  }
+}
+
+@supports (height: 100svh) {
+  @media (orientation: landscape) and (max-height: 620px) {
+    body.home {
+      --stage: min(96vw, max(180px, calc((100svh - 210px) * 1.69)));
+    }
+  }
+}
